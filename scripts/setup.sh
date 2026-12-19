@@ -8,11 +8,21 @@ cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 : "${MATRIX_SERVER_NAME:?}" "${MATRIX_ADMIN_USER:?}" "${POSTGRES_PASSWORD:?}"
 
+# relay 전용 환경파일 (compose 의 env_file 이 존재를 요구하므로 없으면 예제로 생성)
+[ -f relay.env ] || { cp relay.env.example relay.env; chmod 600 relay.env; }
+
 DC="docker compose"
 YQ="docker run --rm -u 0 -e MX_DOMAIN -e MX_ADMIN -e PGPASS -e DB_URI"
 export MX_DOMAIN="$MATRIX_SERVER_NAME" MX_ADMIN="$MATRIX_ADMIN_USER" PGPASS="$POSTGRES_PASSWORD"
 export DB_URI="postgres://synapse:${POSTGRES_PASSWORD}@db/kakaobridge?sslmode=disable"
 
+mkdir -p data
+# Synology DSM: 공유폴더 ACL 이 상속되면 컨테이너 사용자(synapse 991 등)가 data/ 아래에 쓰지 못한다
+# (Permission denied: '/data/homeserver.yaml'). data 의 ACL 을 제거한 뒤 하위 폴더를 만든다.
+if command -v synoacltool >/dev/null 2>&1; then
+  synoacltool -del data >/dev/null 2>&1 || true
+  chmod 755 data
+fi
 mkdir -p data/postgres data/synapse data/kakaobridge
 
 echo "==> 1/5 Synapse 기본 설정 생성"

@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+relay.env
 data/
 __pycache__/
 *.py[cod]

@@ -24,7 +24,8 @@ DSM 웹훅 ┘            (Synapse + Postgres)
    ```bash
    cd /volume1/docker
    git clone https://github.com/mortal224455/kakao-matrix-bridge && cd kakao-matrix-bridge
-   cp .env.example .env && vi .env     # MATRIX_SERVER_NAME, MATRIX_ADMIN_USER, POSTGRES_PASSWORD 등
+   cp .env.example .env && nano .env   # MATRIX_SERVER_NAME, MATRIX_ADMIN_USER, POSTGRES_PASSWORD, RELAY_ADMIN_PASSWORD
+   cp relay.env.example relay.env      # (선택) 알림 중계기 전용 값. 비워둬도 되고 나중에 웹 화면에서 입력 가능
    ```
    `MATRIX_SERVER_NAME`은 **나중에 바꿀 수 없습니다.**
 2. 설정 생성 (이미지 빌드 포함, 수 분 소요):
@@ -56,6 +57,8 @@ DSM 웹훅 ┘            (Synapse + Postgres)
 2. **입력원 켜기**: Gotify(서버 주소 + 클라이언트 토큰), Telegram(봇 토큰, 허용할 채팅은 화면에서 클릭으로 추가), 웹훅(토큰 확인)
 3. **설정 저장** → "테스트 메시지 보내기"로 카톡 방에 도착하는지 확인
 
+`relay.env` 에 Gotify/Telegram/Matrix 값을 미리 적어두면 **최초 실행 때만** 기본값으로 쓰입니다. `settings.json` 이 생긴 뒤에는 웹 화면에서 수정하세요(`relay.env` 를 고쳐도 반영되지 않습니다).
+
 설정은 `data/relay/settings.json` 에 저장됩니다(토큰 포함, 파일 권한 600). 비밀번호는 저장하지 않습니다.
 관리 화면은 HTTP Basic 인증만 쓰므로 **집 내부망에서만 쓰거나, 외부 노출 시 역방향 프록시로 HTTPS를 씌우세요.**
 웹훅 주소 `/notify` 는 관리 화면 인증과 별개로 웹훅 토큰으로만 보호됩니다.
@@ -69,6 +72,9 @@ DSM 웹훅 ┘            (Synapse + Postgres)
 - `status 12` 비밀번호 오류 / `-100` 기기 해제됨(`login` 재실행) / `KICKOUT` 같은 토큰으로 다른 세션이 접속 중.
 - 브릿지가 Synapse에 연결 못 함: `data/kakaobridge/registration.yaml`의 `url`이 `http://kakaobridge:29319`인지 확인.
 - 빌드 실패: `GO_VERSION`을 올리거나 업스트림 README의 요구 버전을 확인하세요.
+- Synology에서 `PermissionError: ... '/data/homeserver.yaml'`: 공유폴더 ACL 상속 때문입니다. `setup.sh` 가 `data/` 의 ACL 을 제거하도록 되어 있지만, 이미 만들어진 `data/` 가 있으면 첫 설치 단계에서는 `sudo rm -rf data` 후 `setup.sh` 를 다시 실행하세요.
+- 빌드 중 `no space left on device`: 업스트림 Makefile 이 Go 임시 폴더를 `/dev/shm`(64MB)에 두는 탓입니다. `kakaobridge/Dockerfile` 이 `GOTMPDIR=/gotmp` 로 우회합니다.
+- Dockhand 등 웹 UI의 "스택 만들기"로 이 compose 를 올리면 `./relay.env`, `./kakaobridge`, `./data` 같은 상대경로를 UI 의 자체 폴더 기준으로 찾아 실패합니다. 레포 폴더에서 `sudo docker compose up -d` 로 올리고, UI 는 상태/로그 확인용으로 쓰세요.
 
 ## 데이터 / 백업
 
