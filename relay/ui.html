@@ -3,66 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fee500">
 <title>알림 중계기</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAASFBMVEVtZAcpJQLv2hCEeQkAAAD/6BD//wD/5hHArg3+5xIAAAD+9hMWFAHs2RApJQOllwtNRgXXxQ9uZQi3pwxCPAWRhgqbkgvItw5kr03zAAAAGHRSTlP//+n/AFgChP/+///////////////////pfSM/AAACSUlEQVR42t2X2YKkIAxFUau6Gy6bG/X/fzphUdHSapV5mbkPtcIxJCEE9vV41vym6ufjiz2+wW8L3w/2LJhPhCereZFqxgv1PwNA4lyRps9XADS+NZ2tKkmqKtuZlh8w9gDgfafFRrrrOU4BoJq32YnRKPwKgGJSHEqyN8QGAPNhekAYfACAM/Gr2NoVOQCtFiekW+wD8JLilOQLewC0J+cTIbNhAahKnFal3gGw4oIstgAYcUlzNGcL5DWA3FiAUVzUiLUFIQPk6JwxxjlHDrUuekWndzl2wX8p1/TKArzSwiYpchOiXylkMj4SA81Tk7dSMiRAxDKkNEUvfqDolVQn84jOaD6Pv4bBGSDFcLCWxnfWJgv1GjBQ/Od8tTmAL5sgWdxQVeFoVgDetEiLXZwQAUrmAB3eFC23XQNIy36R6hNg8EvtwYcNIMvXzwDj5w4hPzMA8pErwNoHOvxpnAnj1QLo6zkGGx9klgWAD1E4CyhyKqV5iAKmiG+iALYGvOKZEjIsxtXGPKDg+HR6z4PXAqAHVjRd05FCacOrNhRLNM4DvGPrnUzMnEC/iwEpX73ZfUzusQmpLBWiH/XRbtSOnsNcLE8VfZGdF5s2kx6H3d1YWg/+QkUqrYne72VVufxcOE84OJnKz8by07m8P4gdiijpUPwyDm041SNlFeNml4ZunjPc6xOnUMr+VqcaKnnIdoVbvfJUGBxuNttxU9oWd7v1UK9G3G73fRAvPH4HMGqDS/e4nW79n7szFV88i6++xZfv0uv/HxBWnDdDu8LIAAAAAElFTkSuQmCC">
 <style>
-:root{--bg:#edf0f2;--ink:#17212b;--muted:#5b6875;--line:#c9d1d8;--field:#fff;--ok:#1f8a4c;--bad:#c23b32;--kakao:#fee500;--kakao-ink:#3a1d1d}
-@media (prefers-color-scheme:dark){:root{--bg:#12171c;--ink:#e6ebef;--muted:#93a0ac;--line:#2b343d;--field:#1a2128;--ok:#4cc77f;--bad:#ff7a70}}
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f0;--muted:#9a9a90;--line:#2c2c2c;--field:#141414;--ok:#4cc77f;--bad:#ff6b5e;--y:#fee500;--yi:#1a1400}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:28px 20px 110px}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 22px}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:8px}
-.node{padding:10px 12px;border:1px solid var(--line);border-left-width:0;font-size:13px;line-height:1.4;position:relative}
-.node:first-child{border-left-width:1px;border-radius:8px 0 0 8px}
-.node:last-child{border-radius:0 8px 8px 0}
-.node b{display:block;font-size:14px}
-.node span{color:var(--muted)}
-.node i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px}
-.node i.on{background:var(--ok)}.node i.err{background:var(--bad)}
-.node.kakao{background:var(--kakao);border-color:var(--kakao);color:var(--kakao-ink)}.node.kakao span{color:var(--kakao-ink);opacity:.75}
-section{border-top:1px solid var(--line);padding:22px 0 8px;margin-top:22px}
-h2{font-size:16px;margin:0 0 2px}
+html{scroll-padding-bottom:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;background-position:-1px -1px}
+.wrap{max-width:1600px;margin:0 auto;padding:40px 32px 120px}
+.hero{display:flex;align-items:center;gap:28px;margin-bottom:44px;padding-bottom:32px;border-bottom:4px solid var(--y)}
+.hero img{width:clamp(72px,9vw,120px);height:auto;border-radius:22%;transform:rotate(-8deg);box-shadow:0 0 0 3px #000,0 0 60px rgba(254,229,0,.4);flex:none}
+h1{font-size:clamp(46px,8.5vw,112px);line-height:.92;margin:0;font-weight:900;letter-spacing:-.05em}
+.tag{font-size:clamp(18px,2.4vw,28px);font-weight:800;margin:14px 0 4px;color:var(--y)}
+.sub{color:var(--muted);margin:0;max-width:60ch}
+.grid{display:grid;grid-template-columns:420px 1fr;gap:36px;align-items:start}
+aside{position:sticky;top:24px;display:grid;gap:24px}
+.panel{background:rgba(0,0,0,.88);border:1px solid var(--line);border-left:6px solid var(--y);border-radius:4px;padding:22px 26px 14px;margin:0 0 24px}
+aside .panel{margin:0}
+h2{font-size:19px;font-weight:900;margin:0 0 2px;letter-spacing:-.01em}
+h3{font-size:15px;margin:26px 0 2px}
 .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
-label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
-input[type=text],input[type=password],input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:inherit}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.row>*{flex:1 1 160px}.row>button{flex:0 0 auto}
-.check{display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 8px}.check input{width:18px;height:18px}
-button{font:inherit;padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
-button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.flow{display:grid;margin-top:16px}
+.node{border:1px solid var(--line);border-radius:4px;padding:12px 16px;font-size:13px;line-height:1.45;position:relative;margin-bottom:26px;background:#000}
+.node:last-child{margin-bottom:0}
+.node:not(:last-child)::after{content:"";position:absolute;left:24px;top:100%;height:26px;width:4px;background:linear-gradient(var(--y) 50%,transparent 50%) 0 0/4px 12px;animation:flow .7s linear infinite}
+@keyframes flow{to{background-position:0 12px}}
+.node b{display:block;font-size:16px}
+.node span{color:var(--muted)}
+.node i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:7px}
+.node i.on{background:var(--ok);box-shadow:0 0 0 0 rgba(76,199,127,.6);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{70%,100%{box-shadow:0 0 0 9px rgba(76,199,127,0)}}
+.node i.err{background:var(--bad)}
+.node.kakao{background:var(--y);border-color:var(--y);color:var(--yi);box-shadow:0 0 44px rgba(254,229,0,.3)}.node.kakao span{color:var(--yi);opacity:.75}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 4px}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row>*{flex:1 1 180px}.row>button{flex:0 0 auto}
+.check{display:flex;gap:8px;align-items:center;font-weight:700;margin:0 0 8px}.check input{width:18px;height:18px;accent-color:var(--y)}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:4px;border:1px solid #555;background:var(--field);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--y)}
+button.primary{background:var(--y);color:var(--yi);border-color:var(--y);font-weight:900}
 code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
-pre{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;margin:8px 0}
-.pending button{margin:4px 6px 0 0}
-#log{list-style:none;padding:0;margin:0;font-size:13px}
-#log li{padding:6px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:104px 64px 1fr;gap:8px}
+.rt,.rt-head{display:grid;grid-template-columns:1.1fr 1.7fr 96px auto;gap:10px;align-items:center}
+.rt{margin-bottom:8px}.rt-head{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}.rt-head span:last-child{width:52px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 20px}
+#log{list-style:none;padding:0;margin:0;font-size:13px;max-height:46vh;overflow:auto}
+#log li{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+#log li span:nth-child(3){grid-column:1/-1;word-break:break-word}
 #log .t{color:var(--muted)}#log .bad{color:var(--bad)}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px}
-.bar div{max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:center}
-#msg{flex:1;font-size:13px;color:var(--muted)}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}
-@media (max-width:560px){.flow{grid-template-columns:1fr 1fr}.node{border-left-width:1px;border-radius:0!important}#log li{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:no-preference){button{transition:background .15s}}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);border-top:4px solid var(--y);padding:12px 32px}
+.bar div{max-width:1536px;margin:0 auto;display:flex;gap:16px;align-items:center}
+#msg{flex:1;font-size:14px;color:var(--muted)}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}
+@media (min-width:1500px){
+.col{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+.col>.panel:nth-child(2){grid-column:1/-1;order:3}
+.col>.panel:nth-child(3){order:2}
+#g_url,#g_tok,#g_min{max-width:640px}
+}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}aside{position:static}.wrap{padding:24px 16px 120px}.bar{padding:12px 16px}}
+@media (max-width:640px){.rt,.rt-head{grid-template-columns:1fr 1fr}.rt-head{display:none}.hero{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<main>
-<h1>알림 중계기</h1>
-<p class="sub">Gotify, Telegram, 웹훅으로 들어온 알림을 카카오톡 방으로 전달합니다.</p>
-
+<main class="wrap">
+<header class="hero">
+  <img id="logo" alt="" width="120" height="120">
+  <div>
+    <h1>알림 중계기</h1>
+    <p class="tag">Gotify가 외치면, 카톡이 울린다.</p>
+    <p class="sub">NAS로 들어온 알림을 놓치지 않고 카카오톡 방으로 전달합니다. 급한 알림은 한 번 더, 쏟아지는 알림은 알아서 걸러서 보냅니다.</p>
+  </div>
+</header>
+<div class="grid">
+<aside>
+<div class="panel"><h2>알림 경로</h2>
 <div class="flow" aria-label="알림 경로">
   <div class="node"><b>입력</b><span id="f-in">-</span></div>
   <div class="node"><b>중계기</b><span><i class="on"></i>실행 중</span></div>
   <div class="node"><b>Matrix 방</b><span id="f-mx">-</span></div>
   <div class="node kakao"><b>카카오톡</b><span>브릿지가 전달</span></div>
 </div>
-
-<section>
+</div>
+<section class="panel">
+  <h2>최근 전달 기록</h2>
+  <ul id="log"><li><span class="t"></span><span></span><span>아직 전달된 알림이 없습니다. 위에서 테스트 메시지를 보내 보세요.</span></li></ul>
+</section>
+</aside>
+<div class="col">
+<section class="panel">
   <h2>Matrix 연결</h2>
   <p class="hint">카톡 포털 방에 글을 쓸 Matrix 계정으로 로그인하세요. 비밀번호는 저장하지 않고 토큰만 보관합니다.</p>
   <label for="mx_hs">홈서버 주소</label>
   <input type="text" id="mx_hs">
   <div class="row">
-    <div><label for="mx_user">사용자 이름</label><input type="text" id="mx_user" placeholder="me" autocomplete="username"></div>
+    <div><label for="mx_user">사용자 이름</label><input type="text" id="mx_user" placeholder="Matrix 사용자 이름" autocomplete="username"></div>
     <div><label for="mx_pw">비밀번호</label><input type="password" id="mx_pw" autocomplete="current-password"></div>
     <button id="btn_login">로그인</button>
   </div>
@@ -75,43 +111,41 @@ pre{background:var(--field);border:1px solid var(--line);border-radius:6px;paddi
   <select id="mx_type"><option value="m.text">일반 메시지 (m.text)</option><option value="m.notice">알림 메시지 (m.notice)</option></select>
   <p class="hint" style="margin-top:14px">방은 암호화가 꺼져 있어야 합니다. <button id="btn_test" type="button">테스트 메시지 보내기</button></p>
 </section>
-
-<section>
+<section class="panel">
   <h2>Gotify</h2>
   <label class="check"><input type="checkbox" id="g_on">사용</label>
   <label for="g_url">서버 주소</label><input type="text" id="g_url" placeholder="https://gotify.example.com">
-  <label for="g_tok">클라이언트 토큰</label><input type="password" id="g_tok">
+  <label for="g_tok">클라이언트 토큰</label><input type="password" id="g_tok" autocomplete="new-password">
   <p class="hint">앱 토큰이 아니라 Gotify의 Clients 메뉴에서 만든 토큰입니다.</p>
   <label for="g_min">최소 우선순위</label><input type="number" id="g_min" min="0" max="10">
+  <h3>앱별 카톡방</h3>
+  <p class="hint">Gotify 앱 이름(또는 앱 ID)별로 알림을 보낼 방을 정합니다. 목록에 없는 앱은 위에서 고른 기본 방으로 갑니다. 최소 우선순위를 비워 두면 위의 값을 씁니다.</p>
+  <div class="rt-head"><span>Gotify 앱</span><span>보낼 방</span><span>최소 우선순위</span><span></span></div>
+  <div id="routes"></div>
+  <datalist id="g_apps"></datalist>
+  <button type="button" id="btn_addroute">+ 앱별 규칙 추가</button>
 </section>
-
-<section>
-  <h2>Telegram</h2>
-  <label class="check"><input type="checkbox" id="t_on">사용</label>
-  <label for="t_tok">봇 토큰</label><input type="password" id="t_tok">
-  <label for="t_ids">허용할 채팅 ID (쉼표로 구분)</label><input type="text" id="t_ids">
-  <div class="pending" id="t_pending"></div>
-  <p class="hint">봇에게 메시지를 보내면 아직 허용되지 않은 채팅이 여기에 나타납니다. 채널은 봇을 관리자로 추가하세요.</p>
+<section class="panel">
+  <h2>전송 규칙</h2>
+  <p class="hint">알림이 몰릴 때 보내는 횟수를 조절합니다. 0 또는 1이면 꺼진 상태로, 알림이 오는 대로 전부 보냅니다. 중요 알림은 Gotify 우선순위가 기준 이상인 알림입니다.</p>
+  <div class="rules">
+    <div><label for="r_dedupe">중복 제거 (초)</label><input type="number" id="r_dedupe" min="0" max="86400"></div>
+    <div><label for="r_rate">방별 분당 최대 전송 수</label><input type="number" id="r_rate" min="0" max="600"></div>
+    <div><label for="r_urg">중요 알림 기준 우선순위 (이상)</label><input type="number" id="r_urg" min="0" max="10"></div>
+    <div><label for="r_rep">중요 알림 총 전송 횟수 (최대 5)</label><input type="number" id="r_rep" min="1" max="5"></div>
+    <div><label for="r_int">반복 간격 (초, 최소 60)</label><input type="number" id="r_int" min="60" max="3600"></div>
+  </div>
+  <p class="hint" style="margin-top:10px">같은 방에 같은 내용이 위 시간 안에 또 오면 생략합니다. 분당 한도를 넘은 알림은 생략하고 1분 뒤 요약 1건만 보내며, 중요 알림은 한도와 상관없이 바로 보냅니다. 반복 전송은 카카오 계정 제재 위험을 키울 수 있으니 횟수는 적게, 간격은 길게 두세요.</p>
 </section>
-
-<section>
-  <h2>웹훅</h2>
-  <label class="check"><input type="checkbox" id="w_on">사용</label>
-  <label for="w_tok">웹훅 토큰</label><input type="password" id="w_tok">
-  <pre id="w_example"></pre>
-  <p class="hint">DSM 알림 설정의 웹훅 항목에도 같은 주소, 헤더, 본문을 넣으면 됩니다.</p>
-</section>
-
-<section>
-  <h2>최근 전달 기록</h2>
-  <ul id="log"><li><span class="t"></span><span></span><span>아직 전달된 알림이 없습니다. 위에서 테스트 메시지를 보내 보세요.</span></li></ul>
-</section>
+</div>
+</div>
 </main>
 
 <div class="bar"><div><span id="msg" role="status"></span><button class="primary" id="btn_save">설정 저장</button></div></div>
 
 <script>
 const $=s=>document.getElementById(s);
+$('logo').src=document.querySelector('link[rel=icon]').href;
 const SECRETS=['mx_tok'];
 let cfg={};
 async function api(path,opts={}){
@@ -130,42 +164,79 @@ function setRooms(rooms){
 function fill(){
   $('mx_hs').value=cfg.matrix.homeserver;$('mx_type').value=cfg.matrix.msgtype;setRooms([]);
   $('g_on').checked=cfg.gotify.enabled;$('g_url').value=cfg.gotify.url;$('g_tok').value=cfg.gotify.client_token;$('g_min').value=cfg.gotify.min_priority;
-  $('t_on').checked=cfg.telegram.enabled;$('t_tok').value=cfg.telegram.bot_token;$('t_ids').value=cfg.telegram.allowed_chat_ids;
-  $('w_on').checked=cfg.webhook.enabled;$('w_tok').value=cfg.webhook.token;
-  $('w_example').textContent=`curl -X POST ${location.origin}/notify \\\n  -H "X-Relay-Token: <웹훅 토큰>" -H "Content-Type: application/json" \\\n  -d '{"title":"테스트","message":"디스크 경고"}'`;
 }
 function collect(){
   return {matrix:{homeserver:$('mx_hs').value,room_id:$('mx_room').value,msgtype:$('mx_type').value},
-    gotify:{enabled:$('g_on').checked,url:$('g_url').value,client_token:$('g_tok').value,min_priority:+$('g_min').value||0},
-    telegram:{enabled:$('t_on').checked,bot_token:$('t_tok').value,allowed_chat_ids:$('t_ids').value},
-    webhook:{enabled:$('w_on').checked,token:$('w_tok').value}};
+    gotify:{enabled:$('g_on').checked,url:$('g_url').value,client_token:$('g_tok').value,min_priority:+$('g_min').value||0}};
 }
+let roomList=[];
+const routeRows=[];
+function mkRoomOptions(sel){
+  const cur=sel.dataset.val||'';
+  sel.innerHTML='';
+  const first=document.createElement('option');first.value='';first.textContent='방 선택';sel.appendChild(first);
+  let list=roomList;
+  if(cur&&!list.some(r=>r.id===cur)) list=[{id:cur,name:'(목록에 없음)'},...list];
+  for(const r of list){const o=document.createElement('option');o.value=r.id;o.textContent=(r.name||'(이름 없음)')+'  '+r.id;sel.appendChild(o)}
+  sel.value=cur;
+}
+function addRoute(r={}){
+  const tr=document.createElement('div');tr.className='rt';
+  const app=document.createElement('input');app.type='text';app.setAttribute('list','g_apps');app.placeholder='앱 이름 또는 ID';app.value=r.app||'';app.setAttribute('aria-label','Gotify 앱');
+  const room=document.createElement('select');room.dataset.val=r.room_id||'';room.setAttribute('aria-label','보낼 방');room.onchange=()=>{room.dataset.val=room.value};mkRoomOptions(room);
+  const min=document.createElement('input');min.type='number';min.min='0';min.max='10';min.placeholder='기본';min.value=r.min_priority??'';min.setAttribute('aria-label','최소 우선순위');
+  const del=document.createElement('button');del.type='button';del.textContent='삭제';
+  const row={tr,app,room,min};
+  del.onclick=()=>{tr.remove();routeRows.splice(routeRows.indexOf(row),1)};
+  tr.append(app,room,min,del);
+  $('routes').appendChild(tr);routeRows.push(row);
+}
+async function loadRouting(){
+  const d=await api('/api/routing');
+  $('g_apps').innerHTML='';
+  for(const a of d.gotify_apps){const o=document.createElement('option');o.value=a.name;o.label='ID '+a.id;$('g_apps').appendChild(o)}
+  for(const r of routeRows.splice(0)) r.tr.remove();
+  (d.routing.gotify_routes||[]).forEach(addRoute);
+  const u=d.rules;
+  $('r_dedupe').value=u.dedupe_seconds;$('r_rate').value=u.rate_per_min;$('r_urg').value=u.urgent_priority;$('r_rep').value=u.urgent_repeat;$('r_int').value=u.urgent_repeat_interval;
+}
+function collectRouting(){
+  return {routing:{gotify_routes:routeRows.map(r=>({app:r.app.value.trim(),room_id:r.room.value,min_priority:r.min.value}))},
+    rules:{dedupe_seconds:$('r_dedupe').value,rate_per_min:$('r_rate').value,urgent_priority:$('r_urg').value,urgent_repeat:$('r_rep').value,urgent_repeat_interval:$('r_int').value}};
+}
+$('btn_addroute').onclick=()=>addRoute({});
 async function save(){
-  try{await api('/api/settings',{method:'PUT',body:JSON.stringify(collect())});cfg=await api('/api/settings');say('설정을 저장했습니다','ok')}
-  catch(e){say('저장하지 못했습니다: '+e.message,'bad')}
+  for(const r of routeRows){
+    const a=r.app.value.trim(),rm=r.room.value;
+    if((a||rm)&&!(a&&rm)){say('앱별 규칙에는 앱 이름과 보낼 방을 모두 정해 주세요','bad');return false}
+  }
+  try{
+    await api('/api/settings',{method:'PUT',body:JSON.stringify(collect())});
+    await api('/api/routing',{method:'PUT',body:JSON.stringify(collectRouting())});
+    cfg=await api('/api/settings');
+    await loadRouting();
+    say('설정을 저장했습니다','ok');return true;
+  }catch(e){say('저장하지 못했습니다: '+e.message,'bad');return false}
 }
 async function refresh(){
   try{
     const s=await api('/api/status');
     const parts=[];
-    for(const [k,label] of [['gotify','Gotify'],['telegram','Telegram']]){if(s.status[k]!=='꺼짐')parts.push(label+' '+s.status[k])}
-    if(s.webhook)parts.push('웹훅 대기');
+    if(s.status.gotify!=='꺼짐')parts.push('Gotify '+s.status.gotify);
     $('f-in').innerHTML='';
     for(const p of (parts.length?parts:['사용 중인 입력 없음'])){const d=document.createElement('div');const i=document.createElement('i');i.className=p.includes('오류')?'err':(p.includes('연결됨')||p.includes('대기'))?'on':'';d.append(i,p);$('f-in').appendChild(d)}
     $('f-mx').innerHTML='';const i2=document.createElement('i');i2.className=s.matrix_ready?'on':'';$('f-mx').append(i2,s.matrix_ready?'방 선택됨':'로그인/방 선택 필요');
-    const pend=$('t_pending');pend.innerHTML='';
-    for(const c of s.pending){const b=document.createElement('button');b.type='button';b.textContent=`${c.name||'이름 없음'} (${c.id}) 허용`;b.onclick=()=>{const v=$('t_ids').value.split(',').map(x=>x.trim()).filter(Boolean);if(!v.includes(c.id))v.push(c.id);$('t_ids').value=v.join(',');say('허용 목록에 추가했습니다. 설정 저장을 눌러 적용하세요')};pend.appendChild(b)}
     const ul=$('log');ul.innerHTML='';
-    for(const e of s.log){const li=document.createElement('li');for(const [cls,txt] of [['t',e.t],['',e.source],[e.ok?'':'bad',e.ok?e.text:`${e.text} — 실패: ${e.err}`]]){const sp=document.createElement('span');sp.className=cls;sp.textContent=txt;li.appendChild(sp)}ul.appendChild(li)}
+    for(const e of s.log){const li=document.createElement('li');for(const [cls,txt] of [['t',e.t],['',e.source],[e.ok?'':'bad',e.ok?(e.err?`${e.text} — ${e.err}`:e.text):`${e.text} — 실패: ${e.err}`]]){const sp=document.createElement('span');sp.className=cls;sp.textContent=txt;li.appendChild(sp)}ul.appendChild(li)}
   }catch(e){}
 }
 $('btn_login').onclick=async()=>{
   try{const d=await api('/api/matrix/login',{method:'POST',body:JSON.stringify({homeserver:$('mx_hs').value,user:$('mx_user').value,password:$('mx_pw').value})});
     $('mx_pw').value='';say(d.user_id+' 로 로그인했습니다. 방 목록을 불러오세요','ok');$('btn_rooms').click()}
-  catch(e){say('로그인하지 못했습니다: '+e.message,'bad')}
+  catch(e){say(/too many/i.test(e.message)?'로그인 시도가 너무 많아 잠시 막혔습니다. 몇 분 뒤 한 번만 다시 시도하세요':'로그인하지 못했습니다: '+e.message,'bad')}
 };
 $('btn_rooms').onclick=async()=>{
-  try{const rooms=await api('/api/matrix/rooms');rooms.sort((a,b)=>(a.name||'~').localeCompare(b.name||'~'));setRooms(rooms);say(rooms.length+'개 방을 불러왔습니다','ok')}
+  try{const rooms=await api('/api/matrix/rooms');rooms.sort((a,b)=>(a.name||'~').localeCompare(b.name||'~'));setRooms(rooms);roomList=rooms;routeRows.forEach(r=>mkRoomOptions(r.room));say(rooms.length+'개 방을 불러왔습니다','ok')}
   catch(e){say(e.message,'bad')}
 };
 $('btn_test').onclick=async()=>{
@@ -175,7 +246,11 @@ $('btn_test').onclick=async()=>{
   refresh();
 };
 $('btn_save').onclick=save;
-(async()=>{cfg=await api('/api/settings');fill();refresh();setInterval(refresh,5000);if(cfg.matrix.token)$('btn_rooms').click()})();
+(async()=>{
+  cfg=await api('/api/settings');fill();refresh();setInterval(refresh,5000);
+  if(cfg.matrix.token)$('btn_rooms').click();
+  loadRouting().catch(()=>say('앱별 방 / 전송 규칙을 불러오지 못했습니다. relay.py 가 최신 버전인지 확인하세요','bad'));
+})();
 </script>
 </body>
 </html>
