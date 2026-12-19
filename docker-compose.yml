@@ -1,0 +1,67 @@
+name: kakao-matrix-bridge
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env 에 POSTGRES_PASSWORD 를 설정하세요}
+      POSTGRES_DB: synapse
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+      TZ: ${TZ:-Asia/Seoul}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synapse -d synapse"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  synapse:
+    image: matrixdotorg/synapse:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Seoul}
+    volumes:
+      - ./data/synapse:/data
+      # setup.sh 가 만든 브릿지 registration 을 읽기 전용으로 연결
+      - ./data/kakaobridge/registration.yaml:/data/kakaobridge-registration.yaml:ro
+    ports:
+      - "${SYNAPSE_PORT:-8008}:8008"
+
+  kakaobridge:
+    build:
+      context: ./kakaobridge
+      args:
+        KAKAOBRIDGE_REF: ${KAKAOBRIDGE_REF:-main}
+        GO_VERSION: ${GO_VERSION:-1.25}
+    image: kakao-matrix-bridge/kakaobridge:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      synapse:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Seoul}
+    volumes:
+      - ./data/kakaobridge:/data
+
+  # 브릿지 로그인 + 포털 방 ID/토큰 설정 후:  docker compose --profile relay up -d
+  relay:
+    profiles: ["relay"]
+    build: ./relay
+    image: kakao-matrix-bridge/relay:local
+    restart: unless-stopped
+    depends_on:
+      - synapse
+    env_file: .env
+    environment:
+      MATRIX_HOMESERVER: http://synapse:8008
+    ports:
+      - "${RELAY_WEBHOOK_PORT:-8090}:8090"
