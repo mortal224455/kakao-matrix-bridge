@@ -225,6 +225,9 @@ def jerr(msg, status=400):
 
 @web.middleware
 async def auth(request, handler):
+    # 브라우저가 인증 없이 요청하는 favicon 이 401 이 되면 로그인 창이 반복해서 뜬다
+    if request.path == "/favicon.ico":
+        return web.Response(status=204)
     if request.path in ("/notify", "/health"):
         return await handler(request)
     h = request.headers.get("Authorization", "")
