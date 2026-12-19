@@ -8,6 +8,8 @@ Gotify ─▶ relay ─▶ Matrix 방(카톡 포털) ─▶ kakaobridge ─▶ �
                    (Synapse + Postgres)
 ```
 
+Gotify 단일 전송으로 변경 1219
+
 포함된 것: Synapse, PostgreSQL, [libhwang50/kakaobridge](https://github.com/libhwang50/kakaobridge)(소스 빌드), 알림 중계기(`relay/`).
 
 ## ⚠️ 먼저 읽으세요
