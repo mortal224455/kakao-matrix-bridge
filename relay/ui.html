@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>알림 중계기</title>
+<style>
+:root{--bg:#edf0f2;--ink:#17212b;--muted:#5b6875;--line:#c9d1d8;--field:#fff;--ok:#1f8a4c;--bad:#c23b32;--kakao:#fee500;--kakao-ink:#3a1d1d}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--ink:#e6ebef;--muted:#93a0ac;--line:#2b343d;--field:#1a2128;--ok:#4cc77f;--bad:#ff7a70}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 20px 110px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:8px}
+.node{padding:10px 12px;border:1px solid var(--line);border-left-width:0;font-size:13px;line-height:1.4;position:relative}
+.node:first-child{border-left-width:1px;border-radius:8px 0 0 8px}
+.node:last-child{border-radius:0 8px 8px 0}
+.node b{display:block;font-size:14px}
+.node span{color:var(--muted)}
+.node i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px}
+.node i.on{background:var(--ok)}.node i.err{background:var(--bad)}
+.node.kakao{background:var(--kakao);border-color:var(--kakao);color:var(--kakao-ink)}.node.kakao span{color:var(--kakao-ink);opacity:.75}
+section{border-top:1px solid var(--line);padding:22px 0 8px;margin-top:22px}
+h2{font-size:16px;margin:0 0 2px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.row>*{flex:1 1 160px}.row>button{flex:0 0 auto}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 8px}.check input{width:18px;height:18px}
+button{font:inherit;padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+pre{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;margin:8px 0}
+.pending button{margin:4px 6px 0 0}
+#log{list-style:none;padding:0;margin:0;font-size:13px}
+#log li{padding:6px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:104px 64px 1fr;gap:8px}
+#log .t{color:var(--muted)}#log .bad{color:var(--bad)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px}
+.bar div{max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:center}
+#msg{flex:1;font-size:13px;color:var(--muted)}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}
+@media (max-width:560px){.flow{grid-template-columns:1fr 1fr}.node{border-left-width:1px;border-radius:0!important}#log li{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style>
+</head>
+<body>
+<main>
+<h1>알림 중계기</h1>
+<p class="sub">Gotify, Telegram, 웹훅으로 들어온 알림을 카카오톡 방으로 전달합니다.</p>
+
+<div class="flow" aria-label="알림 경로">
+  <div class="node"><b>입력</b><span id="f-in">-</span></div>
+  <div class="node"><b>중계기</b><span><i class="on"></i>실행 중</span></div>
+  <div class="node"><b>Matrix 방</b><span id="f-mx">-</span></div>
+  <div class="node kakao"><b>카카오톡</b><span>브릿지가 전달</span></div>
+</div>
+
+<section>
+  <h2>Matrix 연결</h2>
+  <p class="hint">카톡 포털 방에 글을 쓸 Matrix 계정으로 로그인하세요. 비밀번호는 저장하지 않고 토큰만 보관합니다.</p>
+  <label for="mx_hs">홈서버 주소</label>
+  <input type="text" id="mx_hs">
+  <div class="row">
+    <div><label for="mx_user">사용자 이름</label><input type="text" id="mx_user" placeholder="me" autocomplete="username"></div>
+    <div><label for="mx_pw">비밀번호</label><input type="password" id="mx_pw" autocomplete="current-password"></div>
+    <button id="btn_login">로그인</button>
+  </div>
+  <label for="mx_room">알림을 보낼 방</label>
+  <div class="row">
+    <select id="mx_room"><option value="">방을 선택하세요</option></select>
+    <button id="btn_rooms">방 목록 불러오기</button>
+  </div>
+  <label for="mx_type">메시지 형식</label>
+  <select id="mx_type"><option value="m.text">일반 메시지 (m.text)</option><option value="m.notice">알림 메시지 (m.notice)</option></select>
+  <p class="hint" style="margin-top:14px">방은 암호화가 꺼져 있어야 합니다. <button id="btn_test" type="button">테스트 메시지 보내기</button></p>
+</section>
+
+<section>
+  <h2>Gotify</h2>
+  <label class="check"><input type="checkbox" id="g_on">사용</label>
+  <label for="g_url">서버 주소</label><input type="text" id="g_url" placeholder="https://gotify.example.com">
+  <label for="g_tok">클라이언트 토큰</label><input type="password" id="g_tok">
+  <p class="hint">앱 토큰이 아니라 Gotify의 Clients 메뉴에서 만든 토큰입니다.</p>
+  <label for="g_min">최소 우선순위</label><input type="number" id="g_min" min="0" max="10">
+</section>
+
+<section>
+  <h2>Telegram</h2>
+  <label class="check"><input type="checkbox" id="t_on">사용</label>
+  <label for="t_tok">봇 토큰</label><input type="password" id="t_tok">
+  <label for="t_ids">허용할 채팅 ID (쉼표로 구분)</label><input type="text" id="t_ids">
+  <div class="pending" id="t_pending"></div>
+  <p class="hint">봇에게 메시지를 보내면 아직 허용되지 않은 채팅이 여기에 나타납니다. 채널은 봇을 관리자로 추가하세요.</p>
+</section>
+
+<section>
+  <h2>웹훅</h2>
+  <label class="check"><input type="checkbox" id="w_on">사용</label>
+  <label for="w_tok">웹훅 토큰</label><input type="password" id="w_tok">
+  <pre id="w_example"></pre>
+  <p class="hint">DSM 알림 설정의 웹훅 항목에도 같은 주소, 헤더, 본문을 넣으면 됩니다.</p>
+</section>
+
+<section>
+  <h2>최근 전달 기록</h2>
+  <ul id="log"><li><span class="t"></span><span></span><span>아직 전달된 알림이 없습니다. 위에서 테스트 메시지를 보내 보세요.</span></li></ul>
+</section>
+</main>
+
+<div class="bar"><div><span id="msg" role="status"></span><button class="primary" id="btn_save">설정 저장</button></div></div>
+
+<script>
+const $=s=>document.getElementById(s);
+const SECRETS=['mx_tok'];
+let cfg={};
+async function api(path,opts={}){
+  const r=await fetch(path,{headers:{'Content-Type':'application/json'},...opts});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
+  return d;
+}
+function say(t,kind=''){const m=$('msg');m.textContent=t;m.className=kind}
+function setRooms(rooms){
+  const sel=$('mx_room'),cur=cfg.matrix.room_id;
+  sel.innerHTML='<option value="">방을 선택하세요</option>';
+  if(cur&&!rooms.some(r=>r.id===cur)) rooms=[{id:cur,name:''},...rooms];
+  for(const r of rooms){const o=document.createElement('option');o.value=r.id;o.textContent=(r.name||'(이름 없음)')+'  '+r.id;if(r.id===cur)o.selected=true;sel.appendChild(o)}
+}
+function fill(){
+  $('mx_hs').value=cfg.matrix.homeserver;$('mx_type').value=cfg.matrix.msgtype;setRooms([]);
+  $('g_on').checked=cfg.gotify.enabled;$('g_url').value=cfg.gotify.url;$('g_tok').value=cfg.gotify.client_token;$('g_min').value=cfg.gotify.min_priority;
+  $('t_on').checked=cfg.telegram.enabled;$('t_tok').value=cfg.telegram.bot_token;$('t_ids').value=cfg.telegram.allowed_chat_ids;
+  $('w_on').checked=cfg.webhook.enabled;$('w_tok').value=cfg.webhook.token;
+  $('w_example').textContent=`curl -X POST ${location.origin}/notify \\\n  -H "X-Relay-Token: <웹훅 토큰>" -H "Content-Type: application/json" \\\n  -d '{"title":"테스트","message":"디스크 경고"}'`;
+}
+function collect(){
+  return {matrix:{homeserver:$('mx_hs').value,room_id:$('mx_room').value,msgtype:$('mx_type').value},
+    gotify:{enabled:$('g_on').checked,url:$('g_url').value,client_token:$('g_tok').value,min_priority:+$('g_min').value||0},
+    telegram:{enabled:$('t_on').checked,bot_token:$('t_tok').value,allowed_chat_ids:$('t_ids').value},
+    webhook:{enabled:$('w_on').checked,token:$('w_tok').value}};
+}
+async function save(){
+  try{await api('/api/settings',{method:'PUT',body:JSON.stringify(collect())});cfg=await api('/api/settings');say('설정을 저장했습니다','ok')}
+  catch(e){say('저장하지 못했습니다: '+e.message,'bad')}
+}
+async function refresh(){
+  try{
+    const s=await api('/api/status');
+    const parts=[];
+    for(const [k,label] of [['gotify','Gotify'],['telegram','Telegram']]){if(s.status[k]!=='꺼짐')parts.push(label+' '+s.status[k])}
+    if(s.webhook)parts.push('웹훅 대기');
+    $('f-in').innerHTML='';
+    for(const p of (parts.length?parts:['사용 중인 입력 없음'])){const d=document.createElement('div');const i=document.createElement('i');i.className=p.includes('오류')?'err':(p.includes('연결됨')||p.includes('대기'))?'on':'';d.append(i,p);$('f-in').appendChild(d)}
+    $('f-mx').innerHTML='';const i2=document.createElement('i');i2.className=s.matrix_ready?'on':'';$('f-mx').append(i2,s.matrix_ready?'방 선택됨':'로그인/방 선택 필요');
+    const pend=$('t_pending');pend.innerHTML='';
+    for(const c of s.pending){const b=document.createElement('button');b.type='button';b.textContent=`${c.name||'이름 없음'} (${c.id}) 허용`;b.onclick=()=>{const v=$('t_ids').value.split(',').map(x=>x.trim()).filter(Boolean);if(!v.includes(c.id))v.push(c.id);$('t_ids').value=v.join(',');say('허용 목록에 추가했습니다. 설정 저장을 눌러 적용하세요')};pend.appendChild(b)}
+    const ul=$('log');ul.innerHTML='';
+    for(const e of s.log){const li=document.createElement('li');for(const [cls,txt] of [['t',e.t],['',e.source],[e.ok?'':'bad',e.ok?e.text:`${e.text} — 실패: ${e.err}`]]){const sp=document.createElement('span');sp.className=cls;sp.textContent=txt;li.appendChild(sp)}ul.appendChild(li)}
+  }catch(e){}
+}
+$('btn_login').onclick=async()=>{
+  try{const d=await api('/api/matrix/login',{method:'POST',body:JSON.stringify({homeserver:$('mx_hs').value,user:$('mx_user').value,password:$('mx_pw').value})});
+    $('mx_pw').value='';say(d.user_id+' 로 로그인했습니다. 방 목록을 불러오세요','ok');$('btn_rooms').click()}
+  catch(e){say('로그인하지 못했습니다: '+e.message,'bad')}
+};
+$('btn_rooms').onclick=async()=>{
+  try{const rooms=await api('/api/matrix/rooms');rooms.sort((a,b)=>(a.name||'~').localeCompare(b.name||'~'));setRooms(rooms);say(rooms.length+'개 방을 불러왔습니다','ok')}
+  catch(e){say(e.message,'bad')}
+};
+$('btn_test').onclick=async()=>{
+  await save();
+  try{await api('/api/test',{method:'POST'});say('테스트 메시지를 보냈습니다. 카톡 방을 확인하세요','ok')}
+  catch(e){say('테스트 전송에 실패했습니다: '+e.message,'bad')}
+  refresh();
+};
+$('btn_save').onclick=save;
+(async()=>{cfg=await api('/api/settings');fill();refresh();setInterval(refresh,5000);if(cfg.matrix.token)$('btn_rooms').click()})();
+</script>
+</body>
+</html>

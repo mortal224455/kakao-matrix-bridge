@@ -47,24 +47,20 @@ DSM 웹훅 ┘            (Synapse + Postgres)
 3. 채팅 목록이 Matrix 방으로 초대됩니다. 알림을 받을 카톡방에 해당하는 **포털 방**을 확인하고, 방 설정 → 고급에서 **방 ID**를 복사합니다.
 4. 포털 방은 **암호화(E2EE)를 켜지 마세요.** 중계기가 평문 API로 전송합니다.
 
-## 알림 중계기
+## 알림 중계기 (웹 관리 화면)
 
-1. 토큰 발급: `bash scripts/get-token.sh <사용자명>` → `.env`의 `MATRIX_ACCESS_TOKEN`
-2. `.env`에 `MATRIX_ROOM_ID`와 입력원(Gotify / Telegram / 웹훅)을 채웁니다.
-3. 실행: `sudo docker compose --profile relay up -d`
+`docker compose up -d` 로 중계기도 함께 실행됩니다. 브라우저에서 `http://NAS주소:8090` 에 접속하세요
+(사용자 `admin`, 비밀번호는 `.env` 의 `RELAY_ADMIN_PASSWORD`).
 
-보안을 더 챙기려면 알림 전용 Matrix 계정(예: `@alert`)을 만들어 포털 방에 초대하고, 관리자 계정으로 그 방에서 브릿지의 `set-relay` 명령을 실행하세요(브릿지 relay 모드). 이러면 토큰이 내 계정 전체 권한이 아니라 알림 전용 계정의 것이 됩니다. 이 경우 메시지는 카톡에 `알림계정: 내용` 형태로 표시될 수 있습니다.
+1. **Matrix 연결**: 홈서버 주소 확인 → 사용자 이름/비밀번호로 로그인 → "방 목록 불러오기"에서 카톡 포털 방 선택
+2. **입력원 켜기**: Gotify(서버 주소 + 클라이언트 토큰), Telegram(봇 토큰, 허용할 채팅은 화면에서 클릭으로 추가), 웹훅(토큰 확인)
+3. **설정 저장** → "테스트 메시지 보내기"로 카톡 방에 도착하는지 확인
 
-### 입력원별 설정
-- **Gotify**: `GOTIFY_URL=https://gotify.example.com`, `GOTIFY_CLIENT_TOKEN`(앱 토큰이 아닌 **클라이언트 토큰**)
-- **Telegram**: BotFather로 봇 생성 후 `TELEGRAM_BOT_TOKEN`. 봇에게 메시지를 보내면 로그에 chat id가 찍히니 `TELEGRAM_ALLOWED_CHAT_IDS`에 추가. 채널 알림은 봇을 채널 관리자로 추가.
-- **웹훅(DSM 등)**: `RELAY_WEBHOOK_TOKEN` 설정 후
-  ```bash
-  curl -X POST http://NAS주소:8090/notify \
-    -H "X-Relay-Token: 토큰" -H "Content-Type: application/json" \
-    -d '{"title":"테스트","message":"디스크 경고"}'
-  ```
-  DSM 알림 설정의 웹훅 항목에도 같은 URL/헤더/본문을 넣으면 됩니다.
+설정은 `data/relay/settings.json` 에 저장됩니다(토큰 포함, 파일 권한 600). 비밀번호는 저장하지 않습니다.
+관리 화면은 HTTP Basic 인증만 쓰므로 **집 내부망에서만 쓰거나, 외부 노출 시 역방향 프록시로 HTTPS를 씌우세요.**
+웹훅 주소 `/notify` 는 관리 화면 인증과 별개로 웹훅 토큰으로만 보호됩니다.
+
+보안을 더 챙기려면 알림 전용 Matrix 계정(예: `@alert`)을 만들어 포털 방에 초대하고 브릿지 relay 모드(`set-relay`)를 설정한 뒤, 그 계정으로 로그인하세요.
 
 ## 업데이트 / 문제 해결
 

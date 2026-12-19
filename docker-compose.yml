@@ -52,16 +52,18 @@ services:
     volumes:
       - ./data/kakaobridge:/data
 
-  # 브릿지 로그인 + 포털 방 ID/토큰 설정 후:  docker compose --profile relay up -d
+  # 알림 중계기 + 웹 관리 화면 (http://NAS:8090, 사용자 admin / RELAY_ADMIN_PASSWORD)
   relay:
-    profiles: ["relay"]
     build: ./relay
     image: kakao-matrix-bridge/relay:local
     restart: unless-stopped
     depends_on:
       - synapse
-    env_file: .env
     environment:
       MATRIX_HOMESERVER: http://synapse:8008
+      RELAY_ADMIN_PASSWORD: ${RELAY_ADMIN_PASSWORD:?.env 에 RELAY_ADMIN_PASSWORD 를 설정하세요}
+      TZ: ${TZ:-Asia/Seoul}
+    volumes:
+      - ./data/relay:/config
     ports:
-      - "${RELAY_WEBHOOK_PORT:-8090}:8090"
+      - "${RELAY_PORT:-8090}:8090"
