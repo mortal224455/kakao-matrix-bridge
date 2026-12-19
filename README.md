@@ -4,10 +4,13 @@ Gotify / Telegram / 웹훅 알림을 **카카오톡 특정 채팅방**으로 보
 Synology DSM 7.4 (Container Manager) 기준으로 작성했습니다.
 
 ```
-Gotify ─┐
-Telegram ├─▶ relay ─▶ Matrix 방(카톡 포털) ─▶ kakaobridge ─▶ 카카오톡 방
-DSM 웹훅 ┘            (Synapse + Postgres)
+
+Gotify├─▶ relay ─▶ Matrix 방(카톡 포털) ─▶ kakaobridge ─▶ 카카오톡 방
+              (Synapse + Postgres)
 ```
+
+Gotify 단일 전송으로 변경 1219
+
 
 포함된 것: Synapse, PostgreSQL, [libhwang50/kakaobridge](https://github.com/libhwang50/kakaobridge)(소스 빌드), 알림 중계기(`relay/`).
 
