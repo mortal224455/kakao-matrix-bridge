@@ -65,6 +65,8 @@ services:
     depends_on:
       synapse:
         condition: service_healthy
+    env_file:
+      - ./relay.env
     environment:
       MATRIX_HOMESERVER: http://synapse:8008
       RELAY_ADMIN_PASSWORD: ${RELAY_ADMIN_PASSWORD:?.env 에 RELAY_ADMIN_PASSWORD 를 설정하세요}
