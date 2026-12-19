@@ -23,7 +23,7 @@ if command -v synoacltool >/dev/null 2>&1; then
   synoacltool -del data >/dev/null 2>&1 || true
   chmod 755 data
 fi
-mkdir -p data/postgres data/synapse data/kakaobridge
+mkdir -p data/postgres data/synapse data/kakaobridge data/relay
 
 echo "==> 1/5 Synapse 기본 설정 생성"
 if [ ! -f data/synapse/homeserver.yaml ]; then
