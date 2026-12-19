@@ -22,6 +22,11 @@ services:
   synapse:
     image: matrixdotorg/synapse:latest
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8008/_matrix/client/versions\", timeout=3)'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     depends_on:
       db:
         condition: service_healthy
@@ -58,7 +63,8 @@ services:
     image: kakao-matrix-bridge/relay:local
     restart: unless-stopped
     depends_on:
-      - synapse
+      synapse:
+        condition: service_healthy
     environment:
       MATRIX_HOMESERVER: http://synapse:8008
       RELAY_ADMIN_PASSWORD: ${RELAY_ADMIN_PASSWORD:?.env 에 RELAY_ADMIN_PASSWORD 를 설정하세요}

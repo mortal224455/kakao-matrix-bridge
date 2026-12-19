@@ -12,6 +12,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("relay")
 
 SETTINGS_PATH = Path(os.environ.get("SETTINGS_PATH", "/config/settings.json"))
+TELEGRAM_OFFSET_PATH = SETTINGS_PATH.with_name("telegram.offset")
 ADMIN_PW = os.environ.get("RELAY_ADMIN_PASSWORD", "")
 UI_HTML = Path(__file__).with_name("ui.html")
 MASK = "********"
@@ -41,9 +42,16 @@ class Relay:
     def __init__(self):
         self.cfg = env_defaults()
         if SETTINGS_PATH.exists():
-            saved = json.loads(SETTINGS_PATH.read_text())
-            for sec in self.cfg:
-                self.cfg[sec].update(saved.get(sec, {}))
+            try:
+                saved = json.loads(SETTINGS_PATH.read_text())
+                if not isinstance(saved, dict):
+                    raise ValueError("루트 설정이 객체가 아닙니다")
+                for sec in self.cfg:
+                    if isinstance(saved.get(sec), dict):
+                        self.cfg[sec].update(saved[sec])
+            except (json.JSONDecodeError, OSError, ValueError) as e:
+                log.error("설정 파일을 읽지 못했습니다. 환경변수 기본값을 사용합니다: %s", e)
+                self.save()
         else:
             self.save()
         self.log = deque(maxlen=100)
@@ -54,7 +62,9 @@ class Relay:
 
     def save(self):
         SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        SETTINGS_PATH.write_text(json.dumps(self.cfg, ensure_ascii=False, indent=2))
+        tmp = SETTINGS_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.cfg, ensure_ascii=False, indent=2))
+        os.replace(tmp, SETTINGS_PATH)
         os.chmod(SETTINGS_PATH, 0o600)
 
     def record(self, source, text, ok, err=""):
@@ -68,6 +78,8 @@ class Relay:
         return c
 
     def merge(self, body):
+        if not isinstance(body, dict):
+            raise ValueError("요청 본문이 JSON 객체가 아닙니다")
         for sec, keys in SCHEMA.items():
             for k, typ in keys.items():
                 if k not in (body.get(sec) or {}):
@@ -78,6 +90,8 @@ class Relay:
                 v = bool(v) if typ is bool else int(v or 0) if typ is int else str(v or "").strip()
                 if (sec, k) == ("matrix", "msgtype") and v not in ("m.text", "m.notice"):
                     v = "m.text"
+                if (sec, k) == ("gotify", "min_priority"):
+                    v = max(0, min(10, v))
                 self.cfg[sec][k] = v
 
     def restart_sources(self):
@@ -162,6 +176,11 @@ async def gotify_loop():
 
 async def telegram_loop():
     offset = 0
+    try:
+        if TELEGRAM_OFFSET_PATH.exists():
+            offset = int(TELEGRAM_OFFSET_PATH.read_text().strip())
+    except (OSError, ValueError):
+        offset = 0
     while True:
         t = R.cfg["telegram"]
         allowed = {s.strip() for s in t["allowed_chat_ids"].split(",") if s.strip()}
@@ -178,6 +197,9 @@ async def telegram_loop():
             R.status["telegram"] = "연결됨"
             for upd in data.get("result", []):
                 offset = upd["update_id"] + 1
+                TELEGRAM_OFFSET_PATH.parent.mkdir(parents=True, exist_ok=True)
+                TELEGRAM_OFFSET_PATH.write_text(str(offset))
+                os.chmod(TELEGRAM_OFFSET_PATH, 0o600)
                 msg = upd.get("message") or upd.get("channel_post")
                 if not msg:
                     continue
@@ -225,7 +247,11 @@ async def get_settings(_):
 
 
 async def put_settings(request):
-    R.merge(await request.json())
+    try:
+        body = await request.json()
+        R.merge(body)
+    except (json.JSONDecodeError, ValueError, TypeError) as e:
+        return jerr(str(e))
     R.save()
     R.restart_sources()
     return web.json_response({"ok": True})

@@ -39,7 +39,6 @@ if [ ! -f data/kakaobridge/config.yaml ]; then
 fi
 printf 'bridge:\n  permissions:\n    "*": relay\n    "%s": user\n    "%s": admin\n' \
   "$MATRIX_SERVER_NAME" "$MATRIX_ADMIN_USER" > data/kakaobridge/.perm.yaml
-chmod -R a+rwX data/kakaobridge
 $YQ -v "$PWD/data/kakaobridge:/workdir" mikefarah/yq -i '
   .homeserver.address = "http://synapse:8008" |
   .homeserver.domain = strenv(MX_DOMAIN) |
@@ -56,8 +55,10 @@ rm -f data/kakaobridge/.perm.yaml
 echo "==> 5/5 registration.yaml 생성"
 $DC run --rm --no-deps kakaobridge --config /data/config.yaml --generate-registration
 
-chmod -R a+rwX data/synapse data/kakaobridge
-chmod a+r data/kakaobridge/registration.yaml
+chmod 640 data/synapse/homeserver.yaml data/kakaobridge/config.yaml data/kakaobridge/registration.yaml
+chmod 750 data/synapse data/kakaobridge
+chown -R 991:991 data/synapse
+chown -R 65532:65532 data/kakaobridge
 
 cat <<MSG
 
