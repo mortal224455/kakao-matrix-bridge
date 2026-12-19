@@ -9,7 +9,7 @@
 2. `sudo bash scripts/setup.sh` → `sudo docker compose up -d`
 3. `sudo bash scripts/create-user.sh`로 관리자 계정 생성
 4. Element에서 로그인 → 새 방(암호화 끔) 생성 → 브릿지 봇 초대 → `login`
-5. 알림 중계기 설정 화면(`http://NAS주소:8091`)에서 Matrix 로그인 → 포털 방 선택 → 테스트 메시지 → 설정 저장
+5. 알림 중계기 설정 화면(`http://NAS주소:<RELAY_PORT>`, 기본 8090)에서 Matrix 로그인 → 포털 방 선택 → 테스트 메시지 → 설정 저장
 
 ## 서비스 이름
 
@@ -35,7 +35,7 @@ required variable POSTGRES_PASSWORD is missing a value
 
 ```
 PW=$(sudo awk '/^database/{f=1} f&&/password:/{print $2; exit}' data/synapse/homeserver.yaml)
-sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$PW/" .env
+sudo sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$PW/" .env
 sudo docker compose ps
 ```
 
@@ -141,6 +141,17 @@ LAN에서는 Element Desktop으로 `http://<NAS주소>:8008`에 직접 접속하
 - 포털 방(카톡 채팅방)은 해당 채팅방에 **메시지가 오가거나 동기화될 때** 만들어지고 초대가 옵니다.
   알림 받을 방에서 메시지를 하나 보내면 초대가 옵니다.
 - 부계정으로 먼저 테스트하세요. 서브 디바이스 슬롯을 하나 차지합니다.
+
+## 중계기가 `port is already allocated` 로 시작하지 않을 때
+
+증상: `docker compose up -d` 에서 `Bind for 0.0.0.0:8090 failed: port is already allocated`.
+NAS 의 다른 컨테이너가 같은 포트를 쓰는 것입니다. 누가 쓰는지 확인하고 `.env` 의 `RELAY_PORT` 를 바꾸세요.
+
+```
+sudo docker ps --format '{{.Names}}  {{.Ports}}' | grep 8090
+sudo sed -i 's/^RELAY_PORT=.*/RELAY_PORT=8091/' .env
+sudo docker compose up -d relay
+```
 
 ## 로그 확인
 
