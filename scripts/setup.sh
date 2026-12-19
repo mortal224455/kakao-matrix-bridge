@@ -69,6 +69,8 @@ chmod 640 data/synapse/homeserver.yaml data/kakaobridge/config.yaml data/kakaobr
 chmod 750 data/synapse data/kakaobridge
 chown -R 991:991 data/synapse
 chown -R 65532:65532 data/kakaobridge
+# registration.yaml 은 synapse(991)도 읽어야 한다(Permission denied: /data/kakaobridge-registration.yaml). 그룹만 991 로 바꿔 640 을 유지한다.
+chgrp 991 data/kakaobridge/registration.yaml
 
 cat <<MSG
 
