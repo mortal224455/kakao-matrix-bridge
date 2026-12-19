@@ -23,7 +23,7 @@ DSM 웹훅 ┘            (Synapse + Postgres)
 1. SSH를 켜고 NAS에 레포를 받습니다.
    ```bash
    cd /volume1/docker
-   git clone https://github.com/<내계정>/kakao-matrix-bridge && cd kakao-matrix-bridge
+   git clone https://github.com/mortal224455/kakao-matrix-bridge && cd kakao-matrix-bridge
    cp .env.example .env && vi .env     # MATRIX_SERVER_NAME, MATRIX_ADMIN_USER, POSTGRES_PASSWORD 등
    ```
    `MATRIX_SERVER_NAME`은 **나중에 바꿀 수 없습니다.**
