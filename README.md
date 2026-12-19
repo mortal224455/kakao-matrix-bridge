@@ -1,6 +1,6 @@
 # kakao-matrix-bridge
 
-Gotify / Telegram / 웹훅 알림을 **카카오톡 특정 채팅방**으로 보내기 위한 Docker Compose 묶음입니다.
+Gotify 알림을 **카카오톡 특정 채팅방**으로 보내기 위한 Docker Compose 묶음입니다.
 Synology DSM 7.4 (Container Manager) 기준으로 작성했습니다.
 
 ```
