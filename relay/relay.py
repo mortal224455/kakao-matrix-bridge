@@ -36,6 +36,58 @@ RULE_LIMITS = {
 }
 
 
+EMOJI_MAX_RULES = 20
+EMOJI_MAX_LEN = 8   # 이모티콘 하나는 여러 코드 포인트일 수 있어서 글자 수로 넉넉히 제한합니다
+
+
+def parse_emoji(body, current):
+    """우선순위 범위별 이모티콘 설정을 검증합니다. 잘못된 값이면 ValueError."""
+    out = {"enabled": bool(body.get("enabled", current.get("enabled", False))), "rules": current.get("rules", [])}
+    if "rules" in body:
+        items = body["rules"]
+        if not isinstance(items, list):
+            raise ValueError("이모티콘 규칙은 목록이어야 합니다")
+        if len(items) > EMOJI_MAX_RULES:
+            raise ValueError(f"이모티콘 규칙은 최대 {EMOJI_MAX_RULES}개입니다")
+        rules = []
+        for r in items:
+            if not isinstance(r, dict):
+                raise ValueError("각 이모티콘 규칙은 객체여야 합니다")
+            em = str(r.get("emoji") or "").strip()
+            lo_raw, hi_raw = r.get("min"), r.get("max")
+            if not em and lo_raw in (None, "") and hi_raw in (None, ""):
+                continue  # 빈 줄은 무시
+            if not em:
+                raise ValueError("이모티콘을 입력해 주세요")
+            if len(em) > EMOJI_MAX_LEN or any(ord(c) < 32 or ord(c) == 127 for c in em) or "\n" in em:
+                raise ValueError("이모티콘은 줄바꿈 없이 짧게 입력해 주세요")
+            try:
+                lo, hi = int(lo_raw), int(hi_raw)
+            except (TypeError, ValueError):
+                raise ValueError("우선순위 범위는 0~10 사이 숫자여야 합니다")
+            if not (0 <= lo <= 10 and 0 <= hi <= 10):
+                raise ValueError("우선순위 범위는 0~10 사이 숫자여야 합니다")
+            if lo > hi:
+                raise ValueError(f"우선순위 범위가 거꾸로입니다 ({lo}~{hi})")
+            rules.append({"min": lo, "max": hi, "emoji": em})
+        out["rules"] = rules
+    return out
+
+
+def emoji_for(priority):
+    """우선순위에 맞는 이모티콘 접두어('🚨 ')를 돌려줍니다. 꺼져 있거나 맞는 규칙이 없으면 빈 문자열."""
+    cfg = R.cfg["emoji"]
+    if not cfg.get("enabled"):
+        return ""
+    for r in cfg.get("rules", []):
+        try:
+            if r["min"] <= priority <= r["max"]:
+                return str(r["emoji"]) + " "
+        except (KeyError, TypeError):  # 설정 파일을 손으로 고쳐서 형식이 깨진 경우
+            continue
+    return ""
+
+
 def env_defaults():
     e = os.environ.get
     return {
@@ -46,6 +98,8 @@ def env_defaults():
         "routing": {"gotify_routes": []},
         "rules": {"dedupe_seconds": 0, "rate_per_min": 0, "urgent_priority": 8,
                   "urgent_repeat": 1, "urgent_repeat_interval": 120},
+        # 우선순위 범위별 이모티콘. 범위가 겹치면 위에 있는 규칙이 우선합니다.
+        "emoji": {"enabled": False, "rules": []},
     }
 
 
@@ -134,6 +188,9 @@ class Relay:
                 mp = None if mp in (None, "") else max(0, min(10, int(mp)))
                 routes.append({"app": app, "room_id": room, "min_priority": mp})
             self.cfg["routing"]["gotify_routes"] = routes
+        emoji = body.get("emoji")
+        if isinstance(emoji, dict):
+            self.cfg["emoji"] = parse_emoji(emoji, self.cfg["emoji"])
         rules = body.get("rules")
         if isinstance(rules, dict):
             for k, (lo, hi) in RULE_LIMITS.items():
@@ -214,10 +271,10 @@ async def summary_later(room):
         await send(f"⚠️ 최근 1분간 알림 {n}건이 전송 한도로 생략되었습니다", "summary", room)
 
 
-async def repeat_send(text, source, room, total, interval):
+async def repeat_send(text, source, room, total, interval, prefix=""):
     for i in range(2, total + 1):
         await asyncio.sleep(interval)
-        await send(f"🔁 ({i}/{total}) {text}", source, room)
+        await send(f"{prefix}🔁 ({i}/{total}) {text}", source, room)
 
 
 async def deliver(text, source, room_id=None, priority=0):
@@ -254,9 +311,11 @@ async def deliver(text, source, room_id=None, priority=0):
     total = rules["urgent_repeat"]
     repeating = urgent and total > 1
     # 반복 전송이 켜져 있으면 첫 알림에도 (1/N) 번호를 붙입니다
-    ok = await send(f"(1/{total}) {text}" if repeating else text, source, room)
+    # 이모티콘은 중복 제거 판단이 끝난 뒤에 붙이므로, 원문 기준으로 중복을 걸러냅니다
+    pre = emoji_for(priority)
+    ok = await send(f"{pre}(1/{total}) {text}" if repeating else f"{pre}{text}", source, room)
     if ok and repeating:
-        spawn(repeat_send(text, source, room, total, rules["urgent_repeat_interval"]))
+        spawn(repeat_send(text, source, room, total, rules["urgent_repeat_interval"], pre))
     return ok
 
 
@@ -367,7 +426,7 @@ async def get_status(_):
 async def get_routing(_):
     if time.monotonic() - R.gotify_apps_at > 10:
         await gotify_app_map()
-    return web.json_response({"routing": R.cfg["routing"], "rules": R.cfg["rules"],
+    return web.json_response({"routing": R.cfg["routing"], "rules": R.cfg["rules"], "emoji": R.cfg["emoji"],
                               "gotify_apps": [{"id": k, "name": v} for k, v in sorted(R.gotify_apps.items())]})
 
 
