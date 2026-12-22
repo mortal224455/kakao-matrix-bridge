@@ -47,6 +47,7 @@ button.primary{background:var(--y);color:var(--yi);border-color:var(--y);font-we
 code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 .rt,.rt-head{display:grid;grid-template-columns:1.1fr 1.7fr 96px auto;gap:10px;align-items:center}
 .rt{margin-bottom:8px}.rt-head{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}.rt-head span:last-child{width:52px}
+.em,.em-head{display:grid;grid-template-columns:90px 90px 1fr auto;gap:10px;align-items:center}.em{margin-bottom:8px}.em-head{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}.em input.emo{font-size:20px;text-align:center}#em_prev{margin:10px 0 0;font-size:13px;color:var(--muted)}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 20px}
 #log{list-style:none;padding:0;margin:0;font-size:13px;max-height:46vh;overflow:auto}
 #log li{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
@@ -137,6 +138,15 @@ code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
   </div>
   <p class="hint" style="margin-top:10px">같은 방에 같은 내용이 위 시간 안에 또 오면 생략합니다. 분당 한도를 넘은 알림은 생략하고 1분 뒤 요약 1건만 보내며, 중요 알림은 한도와 상관없이 바로 보냅니다. 반복 전송은 카카오 계정 제재 위험을 키울 수 있으니 횟수는 적게, 간격은 길게 두세요.</p>
 </section>
+<section class="panel">
+  <h2>우선순위 이모티콘</h2>
+  <label class="check"><input type="checkbox" id="e_on">알림 앞에 이모티콘 붙이기</label>
+  <p class="hint">Gotify 우선순위(0~10) 범위마다 이모티콘을 정합니다. 범위가 겹치면 위에 있는 규칙이 먼저 적용되고, 어느 범위에도 없으면 이모티콘을 붙이지 않습니다.</p>
+  <div class="em-head"><span>부터</span><span>까지</span><span>이모티콘</span><span></span></div>
+  <div id="emojis"></div>
+  <div class="row"><button type="button" id="btn_addemoji">+ 범위 추가</button><button type="button" id="btn_emojiex">예시로 채우기</button></div>
+  <p id="em_prev" aria-live="polite"></p>
+</section>
 </div>
 </div>
 </main>
@@ -197,14 +207,40 @@ async function loadRouting(){
   for(const a of d.gotify_apps){const o=document.createElement('option');o.value=a.name;o.label='ID '+a.id;$('g_apps').appendChild(o)}
   for(const r of routeRows.splice(0)) r.tr.remove();
   (d.routing.gotify_routes||[]).forEach(addRoute);
+  for(const r of emojiRows.splice(0)) r.tr.remove();
+  $('e_on').checked=!!(d.emoji&&d.emoji.enabled);
+  ((d.emoji&&d.emoji.rules)||[]).forEach(addEmoji);
   const u=d.rules;
   $('r_dedupe').value=u.dedupe_seconds;$('r_rate').value=u.rate_per_min;$('r_urg').value=u.urgent_priority;$('r_rep').value=u.urgent_repeat;$('r_int').value=u.urgent_repeat_interval;
 }
 function collectRouting(){
   return {routing:{gotify_routes:routeRows.map(r=>({app:r.app.value.trim(),room_id:r.room.value,min_priority:r.min.value}))},
+    emoji:collectEmoji(),
     rules:{dedupe_seconds:$('r_dedupe').value,rate_per_min:$('r_rate').value,urgent_priority:$('r_urg').value,urgent_repeat:$('r_rep').value,urgent_repeat_interval:$('r_int').value}};
 }
 $('btn_addroute').onclick=()=>addRoute({});
+const emojiRows=[];
+function addEmoji(r){
+  const tr=document.createElement('div');tr.className='em';
+  const mk=(v,label)=>{const i=document.createElement('input');i.type='number';i.min='0';i.max='10';i.value=v??'';i.setAttribute('aria-label',label);i.oninput=emojiPreview;return i};
+  const lo=mk(r.min,'우선순위 시작'),hi=mk(r.max,'우선순위 끝');
+  const em=document.createElement('input');em.type='text';em.className='emo';em.maxLength=8;em.value=r.emoji||'';em.setAttribute('aria-label','이모티콘');em.oninput=emojiPreview;
+  const del=document.createElement('button');del.type='button';del.textContent='삭제';
+  const row={tr,lo,hi,em};
+  del.onclick=()=>{tr.remove();emojiRows.splice(emojiRows.indexOf(row),1);emojiPreview()};
+  tr.append(lo,hi,em,del);$('emojis').appendChild(tr);emojiRows.push(row);emojiPreview();
+}
+function emojiPreview(){
+  const l=emojiRows.filter(r=>r.em.value.trim()&&r.lo.value!==''&&r.hi.value!=='').map(r=>r.lo.value+'~'+r.hi.value+' → '+r.em.value.trim());
+  $('em_prev').textContent=l.length?'미리보기: '+l.join('   '):'';
+}
+function collectEmoji(){return {enabled:$('e_on').checked,rules:emojiRows.map(r=>({min:r.lo.value,max:r.hi.value,emoji:r.em.value.trim()}))}}
+$('btn_addemoji').onclick=()=>addEmoji({});
+$('btn_emojiex').onclick=()=>{
+  if(emojiRows.length&&!confirm('지금 입력한 범위를 지우고 예시로 바꿀까요?'))return;
+  for(const r of emojiRows.splice(0)) r.tr.remove();
+  [{min:0,max:3,emoji:'ℹ️'},{min:4,max:7,emoji:'🔔'},{min:8,max:9,emoji:'⚠️'},{min:10,max:10,emoji:'🚨'}].forEach(addEmoji);
+};
 async function save(){
   for(const r of routeRows){
     const a=r.app.value.trim(),rm=r.room.value;
