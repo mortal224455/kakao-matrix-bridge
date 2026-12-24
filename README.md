@@ -44,8 +44,11 @@ Gotify 단일 전송으로 변경 1219
 
 ## 카카오톡 연결
 
-1. Element에서 브릿지 봇(이름은 `data/kakaobridge/config.yaml`의 `appservice.bot.username` 참고)에게 DM을 보내 `login` 입력.
-2. 카카오 계정 ID/비밀번호를 입력하면 4자리 코드가 나옵니다. 이미 로그인된 카톡 기기에서 코드를 승인합니다.
+1. Element에서 브릿지 봇(이름은 `data/kakaobridge/config.yaml`의 `appservice.bot.username` 참고)에게 DM을 보내 로그인 방식을 골라 입력합니다. `login`만 입력하면 안 되고 방식을 붙여야 합니다.
+   - **`login qr` (권장)**: 카카오 ID/비밀번호를 묻지 않습니다. 방에 나온 QR을 이미 로그인된 카톡 기기의 QR 스캐너로 스캔하고, 폰이 코드를 물으면 방에 표시된 4자리 코드를 입력합니다. 나중에 토큰 갱신이 필요해지면 `login qr`을 다시 해야 합니다.
+   - **`login passcode`**: 카카오 ID/비밀번호를 입력하면 4자리 코드가 나옵니다. 이미 로그인된 카톡 기기에서 코드를 승인합니다. 비밀번호가 브릿지 DB에 저장되어 자동 갱신됩니다.
+   - 명령이 인식되지 않으면 앞에 `!kakaotalk `을 붙여 보세요 (`!kakaotalk login qr`).
+2. 로그인이 승인되면 브릿지가 세션을 시작합니다. 로그인 후 브릿지가 카카오톡 계정의 Info Talk(PC·보조 기기) 승인을 필요할 때 자동으로 켭니다(업스트림 동작).
 3. 채팅 목록이 Matrix 방으로 초대됩니다. 알림을 받을 카톡방에 해당하는 **포털 방**을 확인하고, 방 설정 → 고급에서 **방 ID**를 복사합니다.
 4. 포털 방은 **암호화(E2EE)를 켜지 마세요.** 중계기가 평문 API로 전송합니다.
 
@@ -75,9 +78,9 @@ Gotify 단일 전송으로 변경 1219
 
 ## 업데이트 / 문제 해결
 
-- kakaobridge 업데이트: `.env`의 `KAKAOBRIDGE_REF`를 새 커밋으로 바꾸고 `docker compose build --no-cache kakaobridge && docker compose up -d`
+- kakaobridge 업데이트: `.env`의 `KAKAOBRIDGE_REF`를 새 커밋으로 바꾸고 `docker compose build --no-cache kakaobridge && docker compose up -d`. 기본값은 확인된 커밋(`6cc4fce`, 2026-12-24)으로 고정되어 있어 업스트림이 바뀌어도 빌드 결과가 달라지지 않습니다. 최신 개발 버전을 쓰려면 `main`으로 바꾸세요. 커밋 번호는 <https://github.com/libhwang50/kakaobridge/commits/main> 에서 확인합니다.
 - 로그: `docker compose logs -f kakaobridge`
-- `status 12` 비밀번호 오류 / `-100` 기기 해제됨(`login` 재실행) / `KICKOUT` 같은 토큰으로 다른 세션이 접속 중.
+- `status 12` 비밀번호 오류 / `-100` 기기 해제됨(`login qr` 또는 `login passcode` 재실행. QR 로그인 중에 나오는 `-100`은 코드 입력 단계라 정상) / `KICKOUT` 같은 토큰으로 다른 세션이 접속 중.
 - 브릿지가 Synapse에 연결 못 함: `data/kakaobridge/registration.yaml`의 `url`이 `http://kakaobridge:29319`인지 확인.
 - 빌드 실패: `GO_VERSION`을 올리거나 업스트림 README의 요구 버전을 확인하세요.
 - Synology에서 `PermissionError: ... '/data/homeserver.yaml'`: 공유폴더 ACL 상속 때문입니다. `setup.sh` 가 `data/` 의 ACL 을 제거하도록 되어 있지만, 이미 만들어진 `data/` 가 있으면 첫 설치 단계에서는 `sudo rm -rf data` 후 `setup.sh` 를 다시 실행하세요.
