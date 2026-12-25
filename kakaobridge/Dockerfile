@@ -2,7 +2,7 @@
 # 업스트림 README 기준: Go 1.27 필요. GOTOOLCHAIN=auto 로 필요한 툴체인을 받아옵니다.
 ARG GO_VERSION=1.25
 FROM golang:${GO_VERSION}-alpine AS build
-ARG KAKAOBRIDGE_REF=main
+ARG KAKAOBRIDGE_REF=6cc4fce
 ENV GOTOOLCHAIN=auto
 # 업스트림 Makefile 의 기본 임시 폴더(/dev/shm)는 빌드 컨테이너에서 64MB 라 "no space left on device" 가
 # 나므로, 디스크 쪽 폴더로 지정한다.

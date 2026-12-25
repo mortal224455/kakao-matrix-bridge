@@ -43,7 +43,7 @@ services:
     build:
       context: ./kakaobridge
       args:
-        KAKAOBRIDGE_REF: ${KAKAOBRIDGE_REF:-main}
+        KAKAOBRIDGE_REF: ${KAKAOBRIDGE_REF:-6cc4fce}
         GO_VERSION: ${GO_VERSION:-1.25}
     image: kakao-matrix-bridge/kakaobridge:local
     restart: unless-stopped

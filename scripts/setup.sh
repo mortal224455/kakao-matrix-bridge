@@ -77,6 +77,6 @@ cat <<MSG
 완료. 다음 단계:
   1) docker compose up -d
   2) bash scripts/create-user.sh     # 관리자 Matrix 계정 생성 (${MATRIX_ADMIN_USER})
-  3) Element 로 로그인 → 브릿지 봇과 DM → 'login' 입력
+  3) Element 로 로그인 → 브릿지 봇과 DM → 'login qr' (또는 'login passcode') 입력
 자세한 내용은 README.md 를 보세요.
 MSG
